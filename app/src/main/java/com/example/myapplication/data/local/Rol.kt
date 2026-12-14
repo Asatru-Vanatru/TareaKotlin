@@ -13,4 +13,7 @@ enum class Rol(val etiqueta: String) {
 
     val veInteracciones: Boolean get() = this == SOPORTE || this == ADMIN
 
+    val vePosts: Boolean get() = this == ADMIN
+
+
 }

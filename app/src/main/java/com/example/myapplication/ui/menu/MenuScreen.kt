@@ -73,11 +73,13 @@ fun MenuScreen(
                 Text("Solicitudes")
             }
 
-            Button(
-                onClick = onIrAPosts,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Posts (API REST)")
+            if (rol.vePosts) {
+                Button(
+                    onClick = onIrAPosts,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Posts (API REST)")
+                }
             }
 
             Button(

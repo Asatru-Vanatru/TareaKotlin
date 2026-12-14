@@ -170,11 +170,17 @@ fun AppNavigation() {
         }
 
         composable(Rutas.POSTS) {
-            val viewModel: PostViewModel = viewModel()
-            PostScreen(
-                viewModel = viewModel,
-                onVolver = { navController.popBackStack() }
-            )
+            if (usuario?.rol?.vePosts == true) {
+                val viewModel: PostViewModel = viewModel()
+                PostScreen(
+                    viewModel = viewModel,
+                    onVolver = { navController.popBackStack() }
+                )
+            }else{
+                LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            }
         }
 
         composable(Rutas.LISTA) {
