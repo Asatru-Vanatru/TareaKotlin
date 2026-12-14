@@ -1,5 +1,9 @@
 package com.example.myapplication.ui.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +26,8 @@ import com.example.myapplication.ui.solicitud.ListaSolicitudesScreen
 import com.example.myapplication.ui.solicitud.SolicitudFormScreen
 import com.example.myapplication.ui.solicitud.SolicitudViewModel
 import com.example.myapplication.ui.historial.HistorialScreen
+
+private const val DURACION = 300
 
 /**
  * Rutas de la aplicacion, centralizadas para no repetir textos sueltos.
@@ -57,7 +63,20 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Rutas.LOGIN
+        startDestination = Rutas.LOGIN,
+        // Avanzar desliza hacia la izquierda; volver, hacia la derecha.
+        enterTransition = {
+            slideIntoContainer(SlideDirection.Start, tween(DURACION)) + fadeIn(tween(DURACION))
+        },
+        exitTransition = {
+            slideOutOfContainer(SlideDirection.Start, tween(DURACION)) + fadeOut(tween(DURACION))
+        },
+        popEnterTransition = {
+            slideIntoContainer(SlideDirection.End, tween(DURACION)) + fadeIn(tween(DURACION))
+        },
+        popExitTransition = {
+            slideOutOfContainer(SlideDirection.End, tween(DURACION)) + fadeOut(tween(DURACION))
+        }
     ) {
 
         composable(Rutas.LOGIN) {
@@ -120,6 +139,8 @@ fun AppNavigation() {
             val viewModel: SolicitudViewModel =
                 viewModel(factory = SolicitudViewModel.Factory)
 
+            LaunchedEffect(usuario) { viewModel.usarSesion(usuario) }
+
             HistorialScreen(
                 viewModel = viewModel,
                 onVolver = { navController.popBackStack() }
@@ -137,6 +158,8 @@ fun AppNavigation() {
         composable(Rutas.LISTA) {
             val viewModel: SolicitudViewModel =
                 viewModel(factory = SolicitudViewModel.Factory)
+
+            LaunchedEffect(usuario) { viewModel.usarSesion(usuario) }
 
             ListaSolicitudesScreen(
                 viewModel = viewModel,
@@ -162,6 +185,8 @@ fun AppNavigation() {
 
             val viewModel: SolicitudViewModel =
                 viewModel(factory = SolicitudViewModel.Factory)
+
+            LaunchedEffect(usuario) { viewModel.usarSesion(usuario) }
 
             SolicitudFormScreen(
                 viewModel = viewModel,

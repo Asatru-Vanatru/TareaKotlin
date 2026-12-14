@@ -2,6 +2,12 @@ package com.example.myapplication.ui.solicitud
 
 import com.example.myapplication.ui.theme.BotonTema
 import android.net.Uri
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.scale
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -201,6 +207,24 @@ fun SolicitudFormScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // --- Lugar de atencion ---
+            OutlinedTextField(
+                value = estado.direccion,
+                onValueChange = viewModel::onDireccionChange,
+                label = {
+                    Text(
+                        if (estado.categoria in CATEGORIAS_CON_SERVICIO)
+                            "Direccion"
+                        else
+                            "Direccion (opcional)"
+                    )
+                },
+                isError = estado.direccionError != null,
+                supportingText = { Text(estado.direccionError ?: "") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
             // --- Evidencia fotografica ficticia ---
             Text("Evidencia fotografica", style = MaterialTheme.typography.titleSmall)
 
@@ -236,18 +260,31 @@ fun SolicitudFormScreen(
             Spacer(Modifier.height(8.dp))
 
             // --- Guardar ---
+            // El boton se encoge al presionarlo y funde texto e indicador.
+            val interaccion = remember { MutableInteractionSource() }
+            val presionado by interaccion.collectIsPressedAsState()
+            val escala by animateFloatAsState(
+                targetValue = if (presionado) 0.95f else 1f,
+                label = "escalaGuardar"
+            )
+
             Button(
                 onClick = viewModel::guardar,
                 enabled = !estado.guardando,
-                modifier = Modifier.fillMaxWidth()
+                interactionSource = interaccion,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .scale(escala)
             ) {
-                if (estado.guardando) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.height(18.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text("Guardar solicitud")
+                Crossfade(targetState = estado.guardando, label = "guardando") { guardando ->
+                    if (guardando) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Guardar solicitud")
+                    }
                 }
             }
         }

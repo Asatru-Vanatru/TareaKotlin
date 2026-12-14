@@ -18,6 +18,7 @@ data class SolicitudUiState(
     val descripcion: String = "",
     val categoria: String = "",
     val servicio: String = "",
+    val direccion: String = "",
     val evidenciaUri: String? = null,
     val estado: String = "Recibida",
 
@@ -26,6 +27,7 @@ data class SolicitudUiState(
     val descripcionError: String? = null,
     val categoriaError: String? = null,
     val servicioError: String? = null,
+    val direccionError: String? = null,
 
     val guardando: Boolean = false,
     val guardadoExitosamente: Boolean = false

@@ -9,6 +9,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.myapplication.SolicitudesApp
 import com.example.myapplication.data.local.SolicitudEntity
 import com.example.myapplication.data.local.HistorialEntity
+import com.example.myapplication.data.local.UsuarioEntity
+import com.example.myapplication.data.repository.UsuarioRepository
+import com.example.myapplication.data.repository.puedeVer
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import com.example.myapplication.data.repository.SolicitudRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,8 +36,26 @@ import java.util.UUID
  * no se borra al rotar el telefono.
  */
 class SolicitudViewModel(
-    private val repositorio: SolicitudRepository
+    private val repositorio: SolicitudRepository,
+    repositorioUsuarios: UsuarioRepository
 ) : ViewModel() {
+
+    private val sesion = MutableStateFlow<UsuarioEntity?>(null)
+
+    /** Indica quien usa la app: de eso depende que solicitudes se muestran. */
+    fun usarSesion(usuario: UsuarioEntity?) {
+        sesion.value = usuario
+    }
+
+    private val visibles = combine(repositorio.solicitudes, sesion) { lista, usuario ->
+        if (usuario == null) emptyList() else lista.filter { puedeVer(usuario, it) }
+    }
+
+    /** Nombre de cada usuario por id, para mostrar cliente y tecnico. */
+    val nombres: StateFlow<Map<Long, String>> =
+        repositorioUsuarios.usuarios
+            .map { lista -> lista.associate { it.id to it.nombre } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /**
      * Lista de solicitudes guardadas. Viene directo de Room como Flow y se
@@ -41,14 +64,17 @@ class SolicitudViewModel(
      * pantalla se actualiza sola: eso es la reactividad que pide la pauta.
      */
     val solicitudes: StateFlow<List<SolicitudEntity>> =
-        repositorio.solicitudes.stateIn(
+        visibles.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
 
     val historial: StateFlow<List<HistorialEntity>> =
-        repositorio.historial.stateIn(
+        combine(repositorio.historial, visibles) { movimientos, solicitudes ->
+            val ids = solicitudes.map { it.id }.toSet()
+            movimientos.filter { it.solicitudId in ids }
+        }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
@@ -80,6 +106,10 @@ class SolicitudViewModel(
         _uiState.update { it.copy(servicio = valor, servicioError = null) }
     }
 
+    fun onDireccionChange(valor: String) {
+        _uiState.update { it.copy(direccion = valor, direccionError = null) }
+    }
+
     /** Guarda la ruta de la foto de evidencia tomada con la camara. */
     fun onEvidenciaCapturada(uri: String) {
         _uiState.update { it.copy(evidenciaUri = uri) }
@@ -104,6 +134,7 @@ class SolicitudViewModel(
                     descripcion = solicitud.descripcion,
                     categoria = solicitud.categoria,
                     servicio = solicitud.servicio,
+                    direccion = solicitud.direccion,
                     evidenciaUri = solicitud.evidenciaUri,
                     estado = solicitud.estado
                 )
@@ -137,8 +168,17 @@ class SolicitudViewModel(
             null
         }
 
+        val errorDireccion = if (
+            estado.categoria in CATEGORIAS_CON_SERVICIO && estado.direccion.isBlank()
+        ) {
+            "La direccion es obligatoria para esta categoria"
+        } else {
+            null
+        }
+
         _uiState.update {
             it.copy(
+                direccionError = errorDireccion,
                 tituloError = errorTitulo,
                 descripcionError = errorDescripcion,
                 categoriaError = errorCategoria,
@@ -149,7 +189,8 @@ class SolicitudViewModel(
         return errorTitulo == null &&
                 errorDescripcion == null &&
                 errorCategoria == null &&
-                errorServicio == null
+                errorServicio == null &&
+                errorDireccion == null
     }
 
     // ------------------------------------------------------------------
@@ -174,7 +215,10 @@ class SolicitudViewModel(
                 categoria = estado.categoria,
                 servicio = estado.servicio.trim(),
                 evidenciaUri = estado.evidenciaUri,
-                estado = estado.estado
+                estado = estado.estado,
+                direccion = estado.direccion.trim(),
+                // Solo cuenta al crear: al editar, el repositorio conserva el original.
+                clienteId = sesion.value?.id
             )
 
             repositorio.guardar(solicitud)
@@ -206,7 +250,7 @@ class SolicitudViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as SolicitudesApp
-                SolicitudViewModel(app.repositorio)
+                SolicitudViewModel(app.repositorio, app.repositorioUsuarios)
             }
         }
     }

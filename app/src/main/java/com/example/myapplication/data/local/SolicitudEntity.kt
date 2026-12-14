@@ -1,5 +1,6 @@
 package com.example.myapplication.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -36,5 +37,15 @@ data class SolicitudEntity(
     val estado: String = "Recibida",
 
     /** Fecha y hora de creacion, en milisegundos. */
-    val fechaCreacion: Long = System.currentTimeMillis()
+    val fechaCreacion: Long = System.currentTimeMillis(),
+
+    /** Usuario que pide la solicitud. Null en las creadas antes de guardar duenio. */
+    val clienteId: Long? = null,
+
+    /** Tecnico asignado. Null mientras no se asigne. */
+    val tecnicoId: Long? = null,
+
+    /** Lugar donde se requiere la atencion. */
+    @ColumnInfo(defaultValue = "")
+    val direccion: String = ""
 )
