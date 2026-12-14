@@ -93,7 +93,7 @@ private fun TarjetaUsuario(
                 Text("${usuario.rol.etiqueta} (protegido)")
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(Rol.CLIENTE, Rol.TECNICO).forEach { rol ->
+                    listOf(Rol.CLIENTE, Rol.TECNICO, Rol.SOPORTE).forEach { rol ->
                         FilterChip(
                             selected = usuario.rol == rol,
                             onClick = { if (usuario.rol != rol) onCambiar(rol) },

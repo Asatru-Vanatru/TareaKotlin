@@ -34,6 +34,7 @@ fun MenuScreen(
     nombreUsuario: String,
     rol: Rol,
     onIrAPanelTecnico: () -> Unit,
+    onIrAInteraccionres: () -> Unit,
     onIrAAdministrarRoles: () -> Unit,
     onIrASolicitudes: () -> Unit,
     onIrAPosts: () -> Unit,
@@ -92,6 +93,15 @@ fun MenuScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Panel técnico")
+                }
+            }
+
+            if(rol.veInteracciones){
+                Button(
+                    onClick = onIrAInteraccionres,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Supervisar Interacciones")
                 }
             }
 

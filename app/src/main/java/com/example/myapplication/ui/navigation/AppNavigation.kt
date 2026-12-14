@@ -26,6 +26,7 @@ import com.example.myapplication.ui.solicitud.ListaSolicitudesScreen
 import com.example.myapplication.ui.solicitud.SolicitudFormScreen
 import com.example.myapplication.ui.solicitud.SolicitudViewModel
 import com.example.myapplication.ui.historial.HistorialScreen
+import com.example.myapplication.ui.interacciones.InteraccionesScreen
 
 private const val DURACION = 300
 
@@ -41,6 +42,7 @@ object Rutas {
 
     const val HISTORIAL = "historial"
     const val PANEL_TECNICO = "panelTecnico"
+    const val INTERACCIONES = "interacciones"
     const val ROLES = "roles"
 }
 
@@ -105,6 +107,7 @@ fun AppNavigation() {
                 nombreUsuario = usuario.nombre,
                 rol = usuario.rol,
                 onIrAPanelTecnico = { navController.navigate(Rutas.PANEL_TECNICO) },
+                onIrAInteraccionres = { navController.navigate(Rutas.INTERACCIONES) },
                 onIrAAdministrarRoles = { navController.navigate(Rutas.ROLES) },
                 onIrASolicitudes = { navController.navigate(Rutas.LISTA) },
                 onIrAPosts = { navController.navigate(Rutas.POSTS) },
@@ -145,6 +148,25 @@ fun AppNavigation() {
                 viewModel = viewModel,
                 onVolver = { navController.popBackStack() }
             )
+        }
+        composable(Rutas.INTERACCIONES) {
+            val viewModel: SolicitudViewModel =
+                viewModel(factory = SolicitudViewModel.Factory)
+
+            LaunchedEffect(usuario) {
+                viewModel.usarSesion(usuario)
+            }
+
+            if (usuario?.rol?.veInteracciones == true) {
+                InteraccionesScreen(
+                    viewModel = viewModel,
+                    onVolver = { navController.popBackStack() }
+                )
+            } else {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            }
         }
 
         composable(Rutas.POSTS) {
