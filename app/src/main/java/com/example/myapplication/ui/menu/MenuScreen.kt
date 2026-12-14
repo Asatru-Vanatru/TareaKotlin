@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.menu
 
+import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +41,12 @@ fun MenuScreen(
     onCerrarSesion: () -> Unit
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Menu principal") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Menu principal") },
+                actions = { BotonTema() }
+            )
+        }
     ) { padding ->
 
         Column(

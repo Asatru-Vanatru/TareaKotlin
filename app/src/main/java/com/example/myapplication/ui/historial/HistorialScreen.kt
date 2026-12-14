@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.historial
 
+import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,7 +33,8 @@ fun HistorialScreen(
                     IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                actions = { BotonTema() }
             )
         }
     ) { padding ->

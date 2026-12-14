@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.solicitud
 
+import com.example.myapplication.ui.theme.BotonTema
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -100,7 +101,8 @@ fun SolicitudFormScreen(
                     IconButton(onClick = onVolver) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                actions = { BotonTema() }
             )
         }
     ) { padding ->
