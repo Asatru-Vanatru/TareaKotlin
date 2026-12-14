@@ -2,6 +2,8 @@
 package com.example.myapplication.ui.login
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.theme.BotonTema
 
 /**
  * Pantalla de ingreso.
@@ -45,72 +48,81 @@ fun LoginScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            Text(
-                text = "Gestión de Solicitudes",
-                style = MaterialTheme.typography.headlineSmall
-            )
-
-            Spacer(Modifier.height(32.dp))
-
-            OutlinedTextField(
-                value = usuario,
-                onValueChange = {
-                    usuario = it
-                    errorCampos = null
-                    onEditar()
-                },
-                label = { Text("Usuario") },
-                isError = error != null,
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = clave,
-                onValueChange = {
-                    clave = it
-                    errorCampos = null
-                    onEditar()
-                },
-                label = { Text("Contraseña") },
-                isError = error != null,
-                supportingText = {
-                    if (error != null) {
-                        Text(error)
-                    }
-                },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-
-            Button(
-                onClick = {
-                    errorCampos = validarCamposLogin(usuario, clave)
-
-                    if (errorCampos == null) {
-                        onIngresar(usuario, clave)
-                    }
-                },
-                enabled = !ingresando,
-                modifier = Modifier.fillMaxWidth()
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Ingresar")
+
+                Text(
+                    text = "Gestión de Solicitudes",
+                    style = MaterialTheme.typography.headlineSmall
+                )
+
+                Spacer(Modifier.height(32.dp))
+
+                OutlinedTextField(
+                    value = usuario,
+                    onValueChange = {
+                        usuario = it
+                        errorCampos = null
+                        onEditar()
+                    },
+                    label = { Text("Usuario") },
+                    isError = error != null,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = clave,
+                    onValueChange = {
+                        clave = it
+                        errorCampos = null
+                        onEditar()
+                    },
+                    label = { Text("Contraseña") },
+                    isError = error != null,
+                    supportingText = {
+                        if (error != null) {
+                            Text(error)
+                        }
+                    },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+
+                Button(
+                    onClick = {
+                        errorCampos = validarCamposLogin(usuario, clave)
+
+                        if (errorCampos == null) {
+                            onIngresar(usuario, clave)
+                        }
+                    },
+                    enabled = !ingresando,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Ingresar")
+                }
+
             }
 
+            BotonTema(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(8.dp)
+            )
         }
     }
 }

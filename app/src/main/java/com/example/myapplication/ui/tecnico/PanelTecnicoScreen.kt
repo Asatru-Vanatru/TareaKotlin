@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.tecnico
 
+import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,7 +28,8 @@ fun PanelTecnicoScreen(onVolver: () -> Unit) {
                     IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                actions = { BotonTema() }
             )
         }
     ) { padding ->

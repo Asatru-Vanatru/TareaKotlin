@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.roles
 
+import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +49,8 @@ fun RolesScreen(
                     IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                actions = { BotonTema() }
             )
         }
     ) { padding ->

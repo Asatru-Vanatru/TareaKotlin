@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.screens
 
+import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -91,6 +92,7 @@ fun PostContent(
                     TextButton(onClick = onRecargar, enabled = !estado.cargando) {
                         Text("Recargar")
                     }
+                    BotonTema()
                 }
             )
         }

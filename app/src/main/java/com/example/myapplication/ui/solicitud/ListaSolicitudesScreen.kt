@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.solicitud
 
+import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +62,8 @@ fun ListaSolicitudesScreen(
                     IconButton(onClick = onVolver) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                actions = { BotonTema() }
             )
         },
         floatingActionButton = {
