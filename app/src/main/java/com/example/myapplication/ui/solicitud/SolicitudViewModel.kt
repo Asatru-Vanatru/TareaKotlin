@@ -51,6 +51,10 @@ class SolicitudViewModel(
         if (usuario == null) emptyList() else lista.filter { puedeVer(usuario, it) }
     }
 
+    private val solicitudesSoporte = combine(repositorio.solicitudes, sesion) { lista, usuario ->
+        if (usuario == null) emptyList() else if (usuario.rol.veInteracciones) lista else emptyList()
+    }
+
     /** Nombre de cada usuario por id, para mostrar cliente y tecnico. */
     val nombres: StateFlow<Map<Long, String>> =
         repositorioUsuarios.usuarios
@@ -64,7 +68,14 @@ class SolicitudViewModel(
      * pantalla se actualiza sola: eso es la reactividad que pide la pauta.
      */
     val solicitudes: StateFlow<List<SolicitudEntity>> =
-        visibles.stateIn(
+        solicitudesSoporte.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
+    val interacciones: StateFlow<List<SolicitudEntity>> =
+        solicitudesSoporte.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
@@ -72,6 +83,15 @@ class SolicitudViewModel(
 
     val historial: StateFlow<List<HistorialEntity>> =
         combine(repositorio.historial, visibles) { movimientos, solicitudes ->
+            val ids = solicitudes.map { it.id }.toSet()
+            movimientos.filter { it.solicitudId in ids }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+    val historialSoporte: StateFlow<List<HistorialEntity>> =
+        combine(repositorio.historial, solicitudesSoporte) { movimientos, solicitudes ->
             val ids = solicitudes.map { it.id }.toSet()
             movimientos.filter { it.solicitudId in ids }
         }.stateIn(
