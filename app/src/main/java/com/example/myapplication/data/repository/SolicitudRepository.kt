@@ -46,7 +46,13 @@ class SolicitudRepository(
                 )
             } else {
                 val solicitudAnterior = dao.obtenerPorId(solicitud.id)
-                dao.actualizar(solicitud)
+                // Editar no cambia quien la pidio ni el tecnico asignado.
+                dao.actualizar(
+                    solicitud.copy(
+                        clienteId = solicitudAnterior?.clienteId,
+                        tecnicoId = solicitudAnterior?.tecnicoId
+                    )
+                )
                 if (solicitudAnterior != null) {
                     historialDao.insertar(
                         HistorialEntity(

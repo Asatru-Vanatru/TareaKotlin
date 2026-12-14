@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [SolicitudEntity::class, HistorialEntity::class, UsuarioEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -61,6 +61,14 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE solicitudes ADD COLUMN clienteId INTEGER")
+                db.execSQL("ALTER TABLE solicitudes ADD COLUMN tecnicoId INTEGER")
+                db.execSQL("ALTER TABLE solicitudes ADD COLUMN direccion TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         /** En una instalacion nueva no corren migraciones: se siembra aqui. */
         private val SEMILLA = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
@@ -75,7 +83,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 nombre
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(SEMILLA)
                 .build()
 

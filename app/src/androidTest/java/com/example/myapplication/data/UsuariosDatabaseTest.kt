@@ -49,6 +49,7 @@ class UsuariosDatabaseTest {
 
         assertEquals(USUARIOS_BASE.size, base.usuarioDao().observarTodos().first().size)
         assertEquals("SOL-PRUEBA", base.solicitudDao().obtenerPorId(1)!!.codigo)
+        assertEquals(null, base.solicitudDao().obtenerPorId(1)!!.clienteId)
         base.close()
     }
 

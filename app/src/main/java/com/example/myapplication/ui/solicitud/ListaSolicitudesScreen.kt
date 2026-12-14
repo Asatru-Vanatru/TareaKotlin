@@ -54,6 +54,8 @@ fun ListaSolicitudesScreen(
     // pantalla esta visible, para no gastar recursos en segundo plano.
     val solicitudes by viewModel.solicitudes.collectAsStateWithLifecycle()
 
+    val nombres by viewModel.nombres.collectAsStateWithLifecycle()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -103,6 +105,8 @@ fun ListaSolicitudesScreen(
                 items(solicitudes, key = { it.id }) { solicitud ->
                     TarjetaSolicitud(
                         solicitud = solicitud,
+                        cliente = nombres[solicitud.clienteId] ?: "Sin registro",
+                        tecnico = nombres[solicitud.tecnicoId] ?: "Sin asignar",
                         onClick = { onEditarSolicitud(solicitud.id) }
                     )
                 }
@@ -116,6 +120,8 @@ fun ListaSolicitudesScreen(
 @Composable
 private fun TarjetaSolicitud(
     solicitud: SolicitudEntity,
+    cliente: String,
+    tecnico: String,
     onClick: () -> Unit
 ) {
     val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
@@ -155,6 +161,20 @@ private fun TarjetaSolicitud(
                 text = solicitud.categoria,
                 style = MaterialTheme.typography.bodyMedium
             )
+
+            Spacer(Modifier.height(4.dp))
+
+            Text(
+                text = "Cliente: $cliente · Técnico: $tecnico",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            if (solicitud.direccion.isNotBlank()) {
+                Text(
+                    text = solicitud.direccion,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
 
             Spacer(Modifier.height(4.dp))
 
