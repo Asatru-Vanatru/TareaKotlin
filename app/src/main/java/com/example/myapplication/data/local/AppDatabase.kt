@@ -71,7 +71,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         /** En una instalacion nueva no corren migraciones: se siembra aqui. */
         private val SEMILLA = object : Callback() {
-            override fun onCreate(db: SupportSQLiteDatabase) {
+            override fun onOpen(db: SupportSQLiteDatabase) {
                 sembrarUsuarios(db)
             }
         }
