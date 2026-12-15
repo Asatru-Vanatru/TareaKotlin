@@ -68,7 +68,7 @@ class SolicitudViewModel(
      * pantalla se actualiza sola: eso es la reactividad que pide la pauta.
      */
     val solicitudes: StateFlow<List<SolicitudEntity>> =
-        solicitudesSoporte.stateIn(
+        visibles.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
