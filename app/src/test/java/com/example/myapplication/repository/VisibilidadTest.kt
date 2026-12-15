@@ -26,6 +26,10 @@ class VisibilidadTest : StringSpec({
         puedeVer(usuario(3, Rol.TECNICO), solicitud) shouldBe false
     }
 
+    "soporte ve todo" {
+        puedeVer(usuario(9, Rol.SOPORTE), solicitud) shouldBe true
+    }
+
     "el administrador ve todo" {
         puedeVer(usuario(9, Rol.ADMIN), solicitud) shouldBe true
     }

@@ -9,7 +9,7 @@ val USUARIOS_BASE = listOf(
     administradorBase("Benjamin"),
     UsuarioEntity(nombre = "Tecnico", clave = "Tecnico", rol = Rol.TECNICO),
     UsuarioEntity(nombre = "Cliente", clave = "Cliente"),
-    UsuarioEntity(nombre = "Soporte", clave = "Soporte"),
+    UsuarioEntity(nombre = "Soporte", clave = "Soporte", rol = Rol.SOPORTE),
     UsuarioEntity(nombre = "Tester", clave = "Tester")
 )
 
