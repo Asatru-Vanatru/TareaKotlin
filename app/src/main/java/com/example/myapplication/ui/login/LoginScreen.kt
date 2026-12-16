@@ -1,6 +1,7 @@
 
 package com.example.myapplication.ui.login
 
+import com.example.myapplication.ui.theme.iconoDeError
 import androidx.compose.foundation.layout.statusBarsPadding
 import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.material3.LocalContentColor
@@ -136,6 +137,7 @@ fun LoginScreen(
                         label = { Text("Usuario") },
                         singleLine = true,
                         isError = error != null,
+                        trailingIcon = iconoDeError(error != null),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -157,6 +159,7 @@ fun LoginScreen(
                         label = { Text("Contraseña") },
                         singleLine = true,
                         isError = error != null,
+                        trailingIcon = iconoDeError(error != null),
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password

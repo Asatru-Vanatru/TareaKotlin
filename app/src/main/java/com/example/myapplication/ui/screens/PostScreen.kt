@@ -1,6 +1,7 @@
 
 package com.example.myapplication.ui.screens
 
+import com.example.myapplication.ui.theme.iconoDeError
 import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
@@ -360,6 +361,12 @@ private fun DialogoPost(
         mutableStateOf(contenidoInicial)
     }
 
+    // Los errores se muestran despues de intentar guardar. Quien decide si el
+    // post es valido sigue siendo el ViewModel.
+    var intentoGuardar by rememberSaveable { mutableStateOf(false) }
+    val errorTitulo = intentoGuardar && titulo.isBlank()
+    val errorContenido = intentoGuardar && contenido.isBlank()
+
     AlertDialog(
         onDismissRequest = onCancelar,
         shape = RoundedCornerShape(22.dp),
@@ -379,6 +386,11 @@ private fun DialogoPost(
                     value = titulo,
                     onValueChange = { titulo = it },
                     label = { Text("Título") },
+                    isError = errorTitulo,
+                    trailingIcon = iconoDeError(errorTitulo),
+                    supportingText = {
+                        if (errorTitulo) Text("El título es obligatorio")
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -391,6 +403,11 @@ private fun DialogoPost(
                     value = contenido,
                     onValueChange = { contenido = it },
                     label = { Text("Contenido") },
+                    isError = errorContenido,
+                    trailingIcon = iconoDeError(errorContenido),
+                    supportingText = {
+                        if (errorContenido) Text("El contenido es obligatorio")
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                     shape = RoundedCornerShape(12.dp),
@@ -403,8 +420,12 @@ private fun DialogoPost(
         },
         confirmButton = {
             Button(
-                onClick = { onGuardar(titulo, contenido) },
-                enabled = titulo.isNotBlank() && contenido.isNotBlank(),
+                onClick = {
+                    intentoGuardar = true
+                    if (titulo.isNotBlank() && contenido.isNotBlank()) {
+                        onGuardar(titulo, contenido)
+                    }
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Morado
                 ),

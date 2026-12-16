@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -21,12 +23,31 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // La llave de firma (keystore/) y sus datos (keystore.properties) van en el
+    // repositorio por pedido de la entrega; sin ese archivo, release queda sin firmar.
+    val archivoFirma = rootProject.file("keystore.properties")
+    val datosFirma = Properties().apply {
+        if (archivoFirma.exists()) archivoFirma.inputStream().use { load(it) }
+    }
+
+    signingConfigs {
+        if (archivoFirma.exists()) {
+            create("release") {
+                storeFile = rootProject.file(datosFirma.getProperty("storeFile"))
+                storePassword = datosFirma.getProperty("storePassword")
+                keyAlias = datosFirma.getProperty("keyAlias")
+                keyPassword = datosFirma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             enableUnitTestCoverage = true
             enableAndroidTestCoverage = true
         }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

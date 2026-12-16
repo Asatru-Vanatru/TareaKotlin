@@ -1,6 +1,9 @@
 
 package com.example.myapplication.ui.solicitud
 
+import androidx.compose.foundation.layout.Row
+import com.example.myapplication.ui.theme.iconoDeError
+import com.example.myapplication.ui.theme.IconoError
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -161,6 +164,7 @@ fun SolicitudFormScreen(
                 onValueChange = viewModel::onTituloChange,
                 label = { Text("Título") },
                 isError = estado.tituloError != null,
+                trailingIcon = iconoDeError(estado.tituloError != null),
                 supportingText = {
                     if (estado.tituloError != null) {
                         Text(estado.tituloError ?: "")
@@ -182,6 +186,7 @@ fun SolicitudFormScreen(
                 onValueChange = viewModel::onDescripcionChange,
                 label = { Text("Descripción") },
                 isError = estado.descripcionError != null,
+                trailingIcon = iconoDeError(estado.descripcionError != null),
                 supportingText = {
                     if (estado.descripcionError != null) {
                         Text(estado.descripcionError ?: "")
@@ -216,9 +221,12 @@ fun SolicitudFormScreen(
                         }
                     },
                     trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(
-                            expanded = menuAbierto
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (estado.categoriaError != null) IconoError()
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = menuAbierto
+                            )
+                        }
                     },
                     shape = RoundedCornerShape(15.dp),
                     modifier = Modifier
@@ -263,6 +271,7 @@ fun SolicitudFormScreen(
                     )
                 },
                 isError = estado.servicioError != null,
+                trailingIcon = iconoDeError(estado.servicioError != null),
                 supportingText = {
                     if (estado.servicioError != null) {
                         Text(estado.servicioError ?: "")
@@ -290,6 +299,7 @@ fun SolicitudFormScreen(
                     )
                 },
                 isError = estado.direccionError != null,
+                trailingIcon = iconoDeError(estado.direccionError != null),
                 supportingText = {
                     if (estado.direccionError != null) {
                         Text(estado.direccionError ?: "")
