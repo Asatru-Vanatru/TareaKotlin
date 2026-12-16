@@ -20,8 +20,8 @@ Proyecto de la asignatura DSY1105 — Desarrollo de Aplicaciones Móviles.
 | Clima y hora | Clima del lugar donde está el usuario, obtenido con la **ubicación del teléfono**. La hora usa la zona horaria de ese lugar. | Todos |
 | Posts (API REST) | Listar, crear, editar y eliminar publicaciones desde una API externa. | Administrador |
 | Temas | Normal, Cerezo y Oscuro. La elección se guarda en el teléfono. | Todos |
-| Supervisar interacciones | Todas las solicitudes con su historial. | Soporte y Administrador |
-| Panel técnico | Pantalla reservada; la asignación de solicitudes a técnicos queda pendiente. | Técnico y Administrador |
+| Supervisar interacciones | Todas las solicitudes con su historial, y **asignación de técnico** con sugerencia por menor carga. | Soporte y Administrador |
+| Panel técnico | Las solicitudes que Soporte o el Administrador le asignaron al usuario. | Técnico y Administrador |
 | Administrar roles | Cambiar usuarios entre Cliente, Técnico y Soporte. | Administrador |
 
 ### Formularios y validaciones
@@ -39,12 +39,19 @@ Proyecto de la asignatura DSY1105 — Desarrollo de Aplicaciones Móviles.
 
 Deslizamiento entre pantallas, botón Guardar que se encoge al presionarlo y funde hacia un indicador de carga, e indicadores de carga en Posts y en el clima.
 
+### Asignación de técnicos
+
+Soporte y el Administrador asignan (o reasignan) un técnico desde **Supervisar interacciones**.
+La app sugiere al técnico con menos solicitudes abiertas (con empate, el primero por nombre) y quien asigna confirma o elige otro.
+Al asignar, una solicitud "Recibida" pasa a "Asignada" y el movimiento queda en el historial.
+Solo se puede asignar a usuarios con rol Técnico, y el permiso se comprueba con los datos guardados.
+
 ### Roles y qué solicitudes ve cada uno
 
 | Rol | Solicitudes que ve |
 |---|---|
 | Cliente | Las que pidió |
-| Técnico | Las que tiene asignadas y las que él mismo creó |
+| Técnico | Las que tiene asignadas y las que él mismo creó (las asignadas, también en su Panel técnico) |
 | Soporte | Todas |
 | Administrador | Todas |
 
@@ -175,7 +182,7 @@ Commits por persona, a la fecha de esta entrega (`git shortlog -sn --all`):
 
 | Integrante | Commits |
 |---|---|
-| Benjamín Henríquez (`Asatru-Vanatru`) | 34 |
+| Benjamín Henríquez (`Asatru-Vanatru`) | 36 |
 | Amanda Valenzuela (`CukierPlue`) | 8 |
 | Maira Quintanilla (`mairaquintanilla`) | 5 |
 

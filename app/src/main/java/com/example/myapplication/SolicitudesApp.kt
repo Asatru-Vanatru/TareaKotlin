@@ -22,7 +22,8 @@ class SolicitudesApp : Application() {
     val repositorio by lazy { SolicitudRepository(
         baseDeDatos.solicitudDao(),
         baseDeDatos.historialDao(),
-        baseDeDatos) }
+        baseDeDatos,
+        baseDeDatos.usuarioDao()) }
 
     val repositorioUsuarios by lazy { UsuarioRepository(baseDeDatos.usuarioDao()) }
 }

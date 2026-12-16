@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.solicitud
 
+import com.example.myapplication.data.local.Rol
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -53,6 +54,37 @@ class SolicitudViewModel(
 
     private val solicitudesSoporte = combine(repositorio.solicitudes, sesion) { lista, usuario ->
         if (usuario == null) emptyList() else if (usuario.rol.veInteracciones) lista else emptyList()
+    }
+
+    /** Usuarios con rol Tecnico, los unicos a quienes se puede asignar. */
+    val tecnicos: StateFlow<List<UsuarioEntity>> =
+        repositorioUsuarios.usuarios
+            .map { lista -> lista.filter { it.rol == Rol.TECNICO } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Solicitudes asignadas al usuario que ingreso. */
+    val asignadasAMi: StateFlow<List<SolicitudEntity>> =
+        combine(visibles, sesion) { lista, usuario ->
+            lista.filter { usuario != null && it.tecnicoId == usuario.id }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _mensaje = MutableStateFlow<String?>(null)
+    val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
+
+    fun consumirMensaje() {
+        _mensaje.value = null
+    }
+
+    fun asignarTecnico(solicitud: SolicitudEntity, tecnico: UsuarioEntity) {
+        val actor = sesion.value ?: return
+        viewModelScope.launch {
+            val asignado = repositorio.asignarTecnico(actor.id, solicitud.id, tecnico.id)
+            _mensaje.value = if (asignado) {
+                "${solicitud.codigo} asignada a ${tecnico.nombre}"
+            } else {
+                "No tienes permiso para asignar esa solicitud"
+            }
+        }
     }
 
     /** Nombre de cada usuario por id, para mostrar cliente y tecnico. */
