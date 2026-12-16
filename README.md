@@ -200,4 +200,4 @@ Commits por persona, a la fecha de esta entrega (`git shortlog -sn --all`):
 
 El historial completo está en la pestaña **Commits** del repositorio y en las ramas `amanda-desarrollo`, `maira-desarrollo` y las ramas `fix/` y `feat/`, integradas con pull requests.
 
-Planificación en Trello: _agregar aquí el enlace del tablero_.
+Planificación en Trello: https://trello.com/c/06SswuIN/25-completar-evidencia-de-planificaci%C3%B3n-y-entrega
