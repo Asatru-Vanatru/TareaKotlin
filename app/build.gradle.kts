@@ -23,8 +23,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // La llave de firma vive fuera del repositorio. Sus datos se leen de
-    // keystore.properties (ignorado por Git); sin ese archivo, release queda sin firmar.
+    // La llave de firma (keystore/) y sus datos (keystore.properties) van en el
+    // repositorio por pedido de la entrega; sin ese archivo, release queda sin firmar.
     val archivoFirma = rootProject.file("keystore.properties")
     val datosFirma = Properties().apply {
         if (archivoFirma.exists()) archivoFirma.inputStream().use { load(it) }
@@ -33,7 +33,7 @@ android {
     signingConfigs {
         if (archivoFirma.exists()) {
             create("release") {
-                storeFile = file(datosFirma.getProperty("storeFile"))
+                storeFile = rootProject.file(datosFirma.getProperty("storeFile"))
                 storePassword = datosFirma.getProperty("storePassword")
                 keyAlias = datosFirma.getProperty("keyAlias")
                 keyPassword = datosFirma.getProperty("keyPassword")
