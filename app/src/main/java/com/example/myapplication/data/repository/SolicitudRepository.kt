@@ -1,5 +1,7 @@
 package com.example.myapplication.data.repository
 
+import com.example.myapplication.data.local.Rol
+import com.example.myapplication.data.local.UsuarioDao
 import com.example.myapplication.data.local.SolicitudDao
 import com.example.myapplication.data.local.SolicitudEntity
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +23,8 @@ import com.example.myapplication.data.local.AppDatabase
 class SolicitudRepository(
     private val dao: SolicitudDao,
     private val historialDao: HistorialDao,
-    private val baseDeDatos: AppDatabase
+    private val baseDeDatos: AppDatabase,
+    private val usuarioDao: UsuarioDao
 ) {
 
 
@@ -66,6 +69,35 @@ class SolicitudRepository(
             }
         }
     }//aca
+
+    /**
+     * Asigna (o reasigna) un tecnico. Los permisos se comprueban con los datos
+     * guardados: solo Soporte o Administrador, y el asignado debe ser Tecnico.
+     * Devuelve false si el cambio no esta permitido.
+     */
+    suspend fun asignarTecnico(actorId: Long, solicitudId: Long, tecnicoId: Long): Boolean =
+        baseDeDatos.withTransaction {
+            val actor = usuarioDao.obtenerPorId(actorId) ?: return@withTransaction false
+            val tecnico = usuarioDao.obtenerPorId(tecnicoId) ?: return@withTransaction false
+            val solicitud = dao.obtenerPorId(solicitudId) ?: return@withTransaction false
+            if (!puedeAsignar(actor) || tecnico.rol != Rol.TECNICO) {
+                return@withTransaction false
+            }
+
+            val estadoNuevo =
+                if (solicitud.estado == ESTADO_RECIBIDA) ESTADO_ASIGNADA else solicitud.estado
+            dao.actualizar(solicitud.copy(tecnicoId = tecnico.id, estado = estadoNuevo))
+            historialDao.insertar(
+                HistorialEntity(
+                    solicitudId = solicitud.id,
+                    estadoAnterior = solicitud.estado,
+                    estadoNuevo = estadoNuevo,
+                    comentario = (if (solicitud.tecnicoId == null) "Asignada" else "Reasignada") +
+                        " a ${tecnico.nombre}"
+                )
+            )
+            true
+        }
 
     suspend fun eliminar(solicitud: SolicitudEntity) = dao.eliminar(solicitud)
 }

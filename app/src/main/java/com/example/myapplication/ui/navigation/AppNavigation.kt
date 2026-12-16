@@ -125,7 +125,14 @@ fun AppNavigation() {
         }
         composable(Rutas.PANEL_TECNICO) {
             if (usuario?.rol?.vePanelTecnico == true) {
-                PanelTecnicoScreen(onVolver = { navController.popBackStack() })
+                val viewModel: SolicitudViewModel =
+                    viewModel(factory = SolicitudViewModel.Factory)
+                LaunchedEffect(usuario) { viewModel.usarSesion(usuario) }
+
+                PanelTecnicoScreen(
+                    viewModel = viewModel,
+                    onVolver = { navController.popBackStack() }
+                )
             }
         }
 

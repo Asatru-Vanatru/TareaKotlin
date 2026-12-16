@@ -1,5 +1,24 @@
 package com.example.myapplication.ui.interacciones
 
+import com.example.myapplication.data.repository.sugerirTecnico
+import com.example.myapplication.data.repository.cargaDe
+import com.example.myapplication.data.local.UsuarioEntity
+import com.example.myapplication.data.local.SolicitudEntity
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,8 +56,33 @@ fun InteraccionesScreen(
     val interacciones by viewModel.interacciones.collectAsState()
     val nombres by viewModel.nombres.collectAsStateWithLifecycle()
     val historialSoporte by viewModel.historialSoporte.collectAsStateWithLifecycle()
+    val tecnicos by viewModel.tecnicos.collectAsStateWithLifecycle()
+    val mensaje by viewModel.mensaje.collectAsStateWithLifecycle()
+    var enAsignacion by remember { mutableStateOf<SolicitudEntity?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(mensaje) {
+        mensaje?.let {
+            snackbar.showSnackbar(it)
+            viewModel.consumirMensaje()
+        }
+    }
+
+    enAsignacion?.let { solicitud ->
+        DialogoAsignar(
+            solicitud = solicitud,
+            tecnicos = tecnicos,
+            solicitudes = interacciones,
+            onAsignar = { tecnico ->
+                viewModel.asignarTecnico(solicitud, tecnico)
+                enAsignacion = null
+            },
+            onCancelar = { enAsignacion = null }
+        )
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("Interacciones") },
@@ -74,6 +118,14 @@ fun InteraccionesScreen(
                             Text("Estado actual: ${solicitud.estado}")
                             Text("Cliente: ${nombres[solicitud.clienteId] ?: "Sin registro"}")
                             Text("Técnico: ${nombres[solicitud.tecnicoId] ?: "Sin asignar"}")
+
+                            OutlinedButton(onClick = { enAsignacion = solicitud }) {
+                                Text(
+                                    if (solicitud.tecnicoId == null) "Asignar técnico"
+                                    else "Reasignar técnico"
+                                )
+                            }
+
                             Text("Historial de movimientos")
 
                             val movimientos = historialSoporte.filter {
@@ -96,4 +148,63 @@ fun InteraccionesScreen(
             }
         }
     }
+}
+
+/** Lista los tecnicos con su carga y deja marcado el sugerido (el de menos carga). */
+@Composable
+private fun DialogoAsignar(
+    solicitud: SolicitudEntity,
+    tecnicos: List<UsuarioEntity>,
+    solicitudes: List<SolicitudEntity>,
+    onAsignar: (UsuarioEntity) -> Unit,
+    onCancelar: () -> Unit
+) {
+    val sugerido = sugerirTecnico(tecnicos, solicitudes)
+    var elegido by remember { mutableStateOf(sugerido) }
+
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        title = { Text("Asignar ${solicitud.codigo}") },
+        text = {
+            if (tecnicos.isEmpty()) {
+                Text("No hay técnicos. Asigna ese rol a un usuario en Administrar roles.")
+            } else {
+                Column {
+                    tecnicos.forEach { tecnico ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = elegido == tecnico,
+                                    onClick = { elegido = tecnico }
+                                )
+                        ) {
+                            RadioButton(
+                                selected = elegido == tecnico,
+                                onClick = { elegido = tecnico }
+                            )
+                            Column {
+                                Text(tecnico.nombre)
+                                Text(
+                                    text = "${cargaDe(tecnico, solicitudes)} abiertas" +
+                                        if (tecnico == sugerido) " · sugerido" else "",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { elegido?.let(onAsignar) },
+                enabled = elegido != null
+            ) { Text("Asignar") }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar) { Text("Cancelar") }
+        }
+    )
 }
