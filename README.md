@@ -1,4 +1,4 @@
-# Gestión móvil y seguimiento de solicitudes de clientes
+# TareaKotlin — Gestión móvil y seguimiento de solicitudes de clientes
 
 Aplicación Android para registrar y dar seguimiento a solicitudes de clientes.
 Proyecto de la asignatura DSY1105 — Desarrollo de Aplicaciones Móviles.
@@ -14,13 +14,39 @@ Proyecto de la asignatura DSY1105 — Desarrollo de Aplicaciones Móviles.
 | Funcionalidad | Descripción | Disponible para |
 |---|---|---|
 | Inicio y cierre de sesión | Ingreso con usuario y contraseña validados contra la base local. | Todos |
-| Solicitudes | Listar, crear y editar solicitudes con código único y estado. El formulario valida los campos obligatorios. | Todos |
+| Solicitudes | Listar, crear y editar solicitudes con código único, estado, cliente, técnico y dirección. | Todos (cada rol ve lo suyo, ver más abajo) |
 | Evidencia fotográfica | Adjuntar a una solicitud una foto tomada con la cámara. | Todos |
-| Historial | Registro de cada creación y modificación de solicitudes, con fecha y estado anterior y nuevo. | Todos |
-| Posts (API REST) | Listar, crear, editar y eliminar publicaciones desde una API externa. | Todos |
+| Historial | Registro de cada creación y modificación, con fecha, estado anterior y estado nuevo. | Todos |
+| Clima y hora | Clima del lugar donde está el usuario, obtenido con la **ubicación del teléfono**. La hora usa la zona horaria de ese lugar. | Todos |
+| Posts (API REST) | Listar, crear, editar y eliminar publicaciones desde una API externa. | Administrador |
 | Temas | Normal, Cerezo y Oscuro. La elección se guarda en el teléfono. | Todos |
-| Panel técnico | Pantalla reservada. La asignación de solicitudes está pendiente. | Técnico y Administrador |
-| Administrar roles | Cambiar usuarios entre Cliente y Técnico. | Administrador |
+| Supervisar interacciones | Todas las solicitudes con su historial. | Soporte y Administrador |
+| Panel técnico | Pantalla reservada; la asignación de solicitudes a técnicos queda pendiente. | Técnico y Administrador |
+| Administrar roles | Cambiar usuarios entre Cliente, Técnico y Soporte. | Administrador |
+
+### Formularios y validaciones
+
+- Los formularios de ingreso, de solicitudes y de Posts marcan cada campo con error con un **ícono**, el color de error y un **mensaje** bajo el campo.
+- Las reglas de validación están en los ViewModels (por ejemplo `SolicitudViewModel.validar()`), no en los componentes visuales.
+- La dirección y el servicio relacionado son obligatorios en soporte técnico, instalación y reclamo.
+
+### Recursos nativos
+
+1. **Cámara:** evidencia fotográfica de las solicitudes.
+2. **Ubicación (GPS o red):** se pide el permiso al abrir Clima y hora. Si no se concede, o no hay señal, se muestra Puente Alto y la pantalla avisa.
+
+### Animaciones
+
+Deslizamiento entre pantallas, botón Guardar que se encoge al presionarlo y funde hacia un indicador de carga, e indicadores de carga en Posts y en el clima.
+
+### Roles y qué solicitudes ve cada uno
+
+| Rol | Solicitudes que ve |
+|---|---|
+| Cliente | Las que pidió |
+| Técnico | Las que tiene asignadas y las que él mismo creó |
+| Soporte | Todas |
+| Administrador | Todas |
 
 ### Usuarios de demostración
 
@@ -30,15 +56,17 @@ Se crean al instalar la aplicación. En todos, la contraseña es igual al nombre
 |---|---|
 | Amanda, Maira, Benjamin | Administrador (su rol no se puede cambiar) |
 | Tecnico | Técnico |
+| Soporte | Soporte |
 | Cliente, Tester | Cliente |
 
 Son credenciales ficticias y se guardan en texto plano, solo para la demostración.
+Si la app ya estaba instalada antes de que existiera Soporte, ese usuario puede seguir como Cliente: se corrige en **Administrar roles**.
 
-## Endpoints
+## Endpoints usados
 
-### API externa
+### API externa (consumida con Retrofit)
 
-URL base: `https://jsonplaceholder.typicode.com/`
+**JSONPlaceholder** — `https://jsonplaceholder.typicode.com/`
 
 | Método | Ruta | Uso |
 |---|---|---|
@@ -47,22 +75,43 @@ URL base: `https://jsonplaceholder.typicode.com/`
 | PUT | `/posts/{id}` | Actualizar una publicación |
 | DELETE | `/posts/{id}` | Eliminar una publicación |
 
-JSONPlaceholder es una API de pruebas: responde a las escrituras, pero no guarda los cambios.
-La aplicación los refleja en memoria.
+Es una API de pruebas: responde a las escrituras, pero no guarda los cambios. La aplicación los refleja en memoria.
+
+**Open-Meteo** — `https://api.open-meteo.com/`
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/v1/forecast` | Clima actual (temperatura, humedad, viento y estado del cielo) |
+
+Parámetros: `latitude` y `longitude` (de la ubicación del teléfono), `current` y `timezone=auto`. No requiere clave.
 
 ### Microservicios propios
 
-El proyecto no tiene microservicios propios. Las solicitudes, el historial y los usuarios
-se guardan en el dispositivo con Room (SQLite), en el archivo `solicitudes.db`.
+Esta entrega **no incluye microservicios propios**. Las solicitudes, el historial y los usuarios se guardan en el dispositivo con Room (SQLite), en el archivo `solicitudes.db`.
 
 ## Tecnologías
 
 - Kotlin 2.2.10 y Jetpack Compose con Material 3
 - Arquitectura MVVM (View, ViewModel, Repository, DAO)
-- Room 2.7.1 (KSP)
+- Room 2.7.1 (KSP), base versión 4 con migraciones
 - Retrofit 2.11.0 con Gson
 - Navigation Compose 2.8.5
 - Pruebas con JUnit, Kotest, MockK y Compose UI Test
+
+## Estructura del código fuente
+
+```
+app/src/main/java/com/example/myapplication/
+├── data/
+│   ├── local/        Room: entidades, DAOs y base de datos
+│   ├── remote/       Retrofit: JSONPlaceholder y Open-Meteo
+│   ├── device/       Ubicación del teléfono
+│   ├── model/        Modelos de la API
+│   └── repository/   Repositorios y reglas de visibilidad
+├── repository/       Repositorio de Posts
+├── viewmodel/        ViewModel de Posts
+└── ui/               Pantallas y ViewModels por módulo, tema y navegación
+```
 
 ## Configuración y ejecución
 
@@ -72,7 +121,7 @@ se guardan en el dispositivo con Room (SQLite), en el archivo `solicitudes.db`.
 - Android SDK 37
 - JDK 25 para Gradle (Android Studio incluye uno)
 - Teléfono o emulador con Android 7.0 (API 24) o superior
-- Conexión a internet para la sección de Posts
+- Conexión a internet para Posts y Clima
 
 ### Pasos
 
@@ -90,14 +139,46 @@ No se necesitan claves de API ni variables de entorno.
 
 ### Desde la terminal
 
-Requiere que `JAVA_HOME` apunte a un JDK y que el SDK de Android esté configurado
-(`ANDROID_HOME` o `local.properties`). En Windows se usa `gradlew.bat` en lugar de `./gradlew`.
+Requiere que `JAVA_HOME` apunte a un JDK y que el SDK de Android esté configurado (`ANDROID_HOME` o `local.properties`). En Windows se usa `gradlew.bat` en lugar de `./gradlew`.
 
 ```bash
-./gradlew assembleDebug          # compila el APK
-./gradlew testDebugUnitTest      # pruebas unitarias
+./gradlew assembleDebug              # APK de depuración
+./gradlew assembleRelease            # APK firmado (usa keystore.properties)
+./gradlew testDebugUnitTest          # pruebas unitarias
 ./gradlew connectedDebugAndroidTest  # pruebas instrumentadas (requiere dispositivo)
-./gradlew jacocoTestReport       # reporte de cobertura
+./gradlew jacocoTestReport           # reporte de cobertura
 ```
 
-El APK queda en `app/build/outputs/apk/debug/`.
+## APK firmado y llave de firma
+
+| Elemento | Ubicación |
+|---|---|
+| **APK firmado** | [`apk/TareaKotlin-1.0.apk`](apk/TareaKotlin-1.0.apk) |
+| **Llave (.jks)** | [`keystore/tareakotlin-release.jks`](keystore/tareakotlin-release.jks) |
+| **Configuración de firma** | [`keystore.properties`](keystore.properties), leída por `app/build.gradle.kts` |
+
+- Alias de la llave: `tareakotlin`. Las contraseñas están en `keystore.properties`.
+- Huella SHA-256 del certificado: `d8ed847ec22f98edce7f6dc715db39f34e645f72cc652ed3c4dbca2bd208dada`
+- Para volver a generar el APK firmado: `./gradlew assembleRelease`. El resultado queda en `app/build/outputs/apk/release/`.
+- Verificar la firma: `apksigner verify --print-certs apk/TareaKotlin-1.0.apk`.
+
+La llave se incluye en el repositorio por requisito de la entrega y se creó solo para este proyecto.
+
+## Código fuente
+
+- **App móvil:** carpeta `app/`.
+- **Microservicios:** no hay en esta entrega.
+
+## Evidencia de trabajo colaborativo
+
+Commits por persona, a la fecha de esta entrega (`git shortlog -sn --all`):
+
+| Integrante | Commits |
+|---|---|
+| Benjamín Henríquez (`Asatru-Vanatru`) | 34 |
+| Amanda Valenzuela (`CukierPlue`) | 8 |
+| Maira Quintanilla (`mairaquintanilla`) | 5 |
+
+El historial completo está en la pestaña **Commits** del repositorio y en las ramas `amanda-desarrollo`, `maira-desarrollo` y las ramas `fix/` y `feat/`, integradas con pull requests.
+
+Planificación en Trello: _agregar aquí el enlace del tablero_.
