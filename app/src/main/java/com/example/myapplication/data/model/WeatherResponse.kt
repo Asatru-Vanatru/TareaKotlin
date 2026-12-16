@@ -5,7 +5,11 @@ import com.google.gson.annotations.SerializedName
 
 data class WeatherResponse(
     @SerializedName("current")
-    val current: CurrentWeather
+    val current: CurrentWeather,
+
+    /** Zona horaria del lugar consultado, por ejemplo "America/Santiago". */
+    @SerializedName("timezone")
+    val timezone: String? = null
 )
 
 data class CurrentWeather(

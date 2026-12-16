@@ -4,8 +4,13 @@
     <!-- Necesario para consumir la API REST. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Necesario para consumir la API REST. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Ubicacion aproximada o precisa, para mostrar el clima del lugar donde esta el usuario. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
 
     <!-- Declara que la app aprovecha la camara pero puede instalarse sin ella. -->
     <uses-feature

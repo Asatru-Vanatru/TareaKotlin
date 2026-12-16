@@ -1,6 +1,12 @@
 
 package com.example.myapplication.ui.clima
 
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.content.pm.PackageManager
+import android.Manifest
 import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -32,21 +38,40 @@ private val Lavanda = Color(0xFFF7F3FF)
 @Composable
 fun ClimaScreen(
     onVolver: () -> Unit,
-    weatherViewModel: WeatherViewModel = viewModel()
+    weatherViewModel: WeatherViewModel = viewModel(factory = WeatherViewModel.Factory)
 ) {
     val uiState by weatherViewModel.uiState.collectAsState()
+    val context = LocalContext.current
+
+    // Recurso nativo: la ubicacion se pide al entrar y al actualizar.
+    val permisosUbicacion = arrayOf(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    )
+    val pedirPermiso = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { resultado ->
+        weatherViewModel.cargarClima(permisoConcedido = resultado.values.any { it })
+    }
+    val actualizar = {
+        val concedido = permisosUbicacion.any {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+        if (concedido) weatherViewModel.cargarClima() else pedirPermiso.launch(permisosUbicacion)
+    }
+    LaunchedEffect(Unit) { actualizar() }
 
     var fechaHora by remember { mutableStateOf("") }
 
-    // Actualiza la hora de Santiago cada segundo
-    LaunchedEffect(Unit) {
+    // La hora corresponde al lugar consultado (Santiago mientras no hay datos).
+    val zonaHoraria = uiState.weather?.timezone ?: "America/Santiago"
+    LaunchedEffect(zonaHoraria) {
         while (true) {
             val formato = SimpleDateFormat(
                 "EEEE d 'de' MMMM yyyy - HH:mm:ss",
                 Locale("es", "CL")
             )
-            formato.timeZone =
-                TimeZone.getTimeZone("America/Santiago")
+            formato.timeZone = TimeZone.getTimeZone(zonaHoraria)
 
             fechaHora = formato.format(Date())
             delay(1000)
@@ -119,11 +144,21 @@ fun ClimaScreen(
         ) {
 
             Text(
-                text = "📍 Puente Alto, Chile",
+                text = "📍 ${uiState.ubicacion.nombre}",
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 19.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
             )
+
+            uiState.aviso?.let { aviso ->
+                Text(
+                    text = aviso,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
 
             // FECHA Y HORA
             Card(
@@ -141,7 +176,7 @@ fun ClimaScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "🕒 Hora de Santiago",
+                        text = "🕒 Hora local",
                         color = Morado,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -213,9 +248,7 @@ fun ClimaScreen(
                             )
 
                             Button(
-                                onClick = {
-                                    weatherViewModel.cargarClima()
-                                },
+                                onClick = { actualizar() },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color.White,
                                     contentColor = Morado
@@ -247,7 +280,7 @@ fun ClimaScreen(
                             )
 
                             Text(
-                                text = "Puente Alto",
+                                text = uiState.ubicacion.nombre,
                                 color = Color.White.copy(alpha = 0.85f),
                                 fontSize = 14.sp
                             )
@@ -307,9 +340,7 @@ fun ClimaScreen(
 
             // BOTÓN ACTUALIZAR
             Button(
-                onClick = {
-                    weatherViewModel.cargarClima()
-                },
+                onClick = { actualizar() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
