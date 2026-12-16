@@ -20,18 +20,37 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.solicitud.BotonesEstado
 
-/** Solicitudes que Soporte o el Administrador asignaron al usuario que ingreso. */
+/**
+ * Solicitudes que Soporte o el Administrador asignaron al usuario que ingreso.
+ * Desde aqui el tecnico las marca En proceso o Resuelta.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PanelTecnicoScreen(viewModel: SolicitudViewModel, onVolver: () -> Unit) {
     val asignadas by viewModel.asignadasAMi.collectAsStateWithLifecycle()
     val nombres by viewModel.nombres.collectAsStateWithLifecycle()
+    val opciones by viewModel.opcionesDeEstado.collectAsStateWithLifecycle()
+    val mensaje by viewModel.mensaje.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(mensaje) {
+        mensaje?.let {
+            snackbar.showSnackbar(it)
+            viewModel.consumirMensaje()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("Panel técnico") },
@@ -65,6 +84,12 @@ fun PanelTecnicoScreen(viewModel: SolicitudViewModel, onVolver: () -> Unit) {
                                 if (solicitud.direccion.isNotBlank()) {
                                     Text("Dirección: ${solicitud.direccion}")
                                 }
+                                BotonesEstado(
+                                    estadoActual = solicitud.estado,
+                                    opciones = opciones[solicitud.id].orEmpty(),
+                                    onCambiar = { viewModel.cambiarEstado(solicitud, it) },
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
                             }
                         }
                     }

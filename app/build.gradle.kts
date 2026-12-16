@@ -48,9 +48,11 @@ android {
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // R8 desactivado. Con la optimizacion parcial (packageScope) R8 generaba
+            // un APK que se cerraba al abrir (IllegalAccessError en kotlin.sequences).
+            // Sin R8, release lleva el mismo codigo que debug, que es el que se prueba.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
