@@ -1,33 +1,34 @@
 
 package com.example.myapplication.ui.login
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import com.example.myapplication.R
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
-/**
- * Pantalla de ingreso.
- * Valida que los campos no estén vacíos.
- * La autenticación real queda para el EFT.
- */
+private val MoradoOscuro = Color(0xFF211044)
+private val Morado = Color(0xFF7028E8)
+private val Fucsia = Color(0xFFD33CEB)
+private val Naranja = Color(0xFFFF963D)
+private val Lavanda = Color(0xFFF7F3FF)
+
 @Composable
 fun LoginScreen(onIngresar: () -> Unit) {
 
@@ -35,73 +36,180 @@ fun LoginScreen(onIngresar: () -> Unit) {
     var clave by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MoradoOscuro,
+                        Morado,
+                        Fucsia
+                    )
+                )
+            ),
+        contentAlignment = Alignment.Center
     ) {
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
+            // Logo provisional de estilo tecnológico
+            Image(
+                painter = painterResource(id = R.drawable.tareakotlin_logo),
+                contentDescription = "Logo TareaKotlin",
+                modifier = Modifier.size(110.dp)
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
             Text(
-                text = "Gestión de Solicitudes",
-                style = MaterialTheme.typography.headlineSmall
+                text = "TareaKotlin",
+                color = Color.White,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold
             )
 
-            Spacer(Modifier.height(32.dp))
-
-            OutlinedTextField(
-                value = usuario,
-                onValueChange = {
-                    usuario = it
-                    error = null
-                },
-                label = { Text("Usuario") },
-                isError = error != null,
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+            Text(
+                text = "Gestión inteligente de solicitudes",
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            OutlinedTextField(
-                value = clave,
-                onValueChange = {
-                    clave = it
-                    error = null
-                },
-                label = { Text("Contraseña") },
-                isError = error != null,
-                supportingText = {
-                    if (error != null) {
-                        Text(error!!)
-                    }
-                },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-
-            Button(
-                onClick = {
-                    error = validarCamposLogin(usuario, clave)
-
-                    if (error == null) {
-                        onIngresar()
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 10.dp
+                )
             ) {
-                Text("Ingresar")
+
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+                    Text(
+                        text = "¡Bienvenido!",
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MoradoOscuro
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Ingresa tus datos para continuar",
+                        color = Color.Gray,
+                        fontSize = 14.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(26.dp))
+
+                    OutlinedTextField(
+                        value = usuario,
+                        onValueChange = {
+                            usuario = it
+                            error = null
+                        },
+                        label = { Text("Usuario") },
+                        singleLine = true,
+                        isError = error != null,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Morado,
+                            focusedLabelColor = Morado,
+                            cursorColor = Morado
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = clave,
+                        onValueChange = {
+                            clave = it
+                            error = null
+                        },
+                        label = { Text("Contraseña") },
+                        singleLine = true,
+                        isError = error != null,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password
+                        ),
+                        supportingText = {
+                            if (error != null) {
+                                Text(
+                                    text = error!!,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Morado,
+                            focusedLabelColor = Morado,
+                            cursorColor = Morado
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(26.dp))
+
+                    Button(
+                        onClick = {
+                            error = validarCamposLogin(usuario, clave)
+
+                            if (error == null) {
+                                onIngresar()
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Morado,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            text = "INGRESAR",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Tecnología que facilita tu gestión",
+                        color = Color.Gray,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
 
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Text(
+                text = "TareaKotlin © 2026",
+                color = Color.White.copy(alpha = 0.8f),
+                fontSize = 12.sp
+            )
         }
     }
 }

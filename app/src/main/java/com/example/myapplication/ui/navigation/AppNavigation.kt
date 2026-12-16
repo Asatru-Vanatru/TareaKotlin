@@ -1,3 +1,4 @@
+
 package com.example.myapplication.ui.navigation
 
 import androidx.compose.runtime.Composable
@@ -7,29 +8,27 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+
 import com.example.myapplication.ui.login.LoginScreen
 import com.example.myapplication.ui.menu.MenuScreen
+import com.example.myapplication.ui.screens.PostScreen
+import com.example.myapplication.viewmodel.PostViewModel
 import com.example.myapplication.ui.solicitud.ListaSolicitudesScreen
 import com.example.myapplication.ui.solicitud.SolicitudFormScreen
 import com.example.myapplication.ui.solicitud.SolicitudViewModel
+import com.example.myapplication.ui.historial.HistorialScreen
+import com.example.myapplication.ui.clima.ClimaScreen
 
-/**
- * Rutas de la aplicacion, centralizadas para no repetir textos sueltos.
- */
 object Rutas {
     const val LOGIN = "login"
     const val MENU = "menu"
     const val LISTA = "lista"
     const val FORMULARIO = "formulario"
+    const val POSTS = "posts"
+    const val HISTORIAL = "historial"
+    const val CLIMA = "clima"
 }
 
-/**
- * Grafo de navegacion: Login -> Menu -> Lista -> Formulario.
- *
- * El NavHost define que pantalla corresponde a cada ruta. Las pantallas no
- * se llaman entre si directamente: cada una recibe funciones y es este
- * archivo el que decide a donde lleva cada accion.
- */
 @Composable
 fun AppNavigation() {
 
@@ -40,29 +39,91 @@ fun AppNavigation() {
         startDestination = Rutas.LOGIN
     ) {
 
+        // LOGIN
         composable(Rutas.LOGIN) {
             LoginScreen(
                 onIngresar = {
                     navController.navigate(Rutas.MENU) {
-                        // popUpTo evita que el boton Atras devuelva al login
-                        // una vez que el usuario ya ingreso.
-                        popUpTo(Rutas.LOGIN) { inclusive = true }
+                        popUpTo(Rutas.LOGIN) {
+                            inclusive = true
+                        }
                     }
                 }
             )
         }
 
+        // MENU PRINCIPAL
         composable(Rutas.MENU) {
             MenuScreen(
-                onIrASolicitudes = { navController.navigate(Rutas.LISTA) },
+                onIrASolicitudes = {
+                    navController.navigate(Rutas.LISTA)
+                },
+                onIrAPosts = {
+                    navController.navigate(Rutas.POSTS)
+                },
+                onIrAHistorial = {
+                    navController.navigate(Rutas.HISTORIAL)
+                },
+                onIrAClima = {
+                    navController.navigate(Rutas.CLIMA)
+                },
                 onCerrarSesion = {
                     navController.navigate(Rutas.LOGIN) {
-                        popUpTo(Rutas.MENU) { inclusive = true }
+                        popUpTo(Rutas.MENU) {
+                            inclusive = true
+                        }
                     }
                 }
             )
         }
 
+        // HISTORIAL
+        composable(Rutas.HISTORIAL) {
+            val viewModel: SolicitudViewModel =
+                viewModel(factory = SolicitudViewModel.Factory)
+
+            HistorialScreen(
+                viewModel = viewModel,
+                onVolver = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // POSTS
+        composable(Rutas.POSTS) {
+            val viewModel: PostViewModel = viewModel()
+
+            PostScreen(
+                viewModel = viewModel,
+                onVolver = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // CLIMA Y HORA
+
+// CLIMA Y HORA
+        composable(Rutas.CLIMA) {
+            ClimaScreen(
+                onVolver = {
+                    val regresoCorrecto = navController.popBackStack(
+                        Rutas.MENU,
+                        false
+                    )
+
+                    if (!regresoCorrecto) {
+                        navController.navigate(Rutas.MENU) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+
+
+        // LISTA DE SOLICITUDES
         composable(Rutas.LISTA) {
             val viewModel: SolicitudViewModel =
                 viewModel(factory = SolicitudViewModel.Factory)
@@ -70,24 +131,29 @@ fun AppNavigation() {
             ListaSolicitudesScreen(
                 viewModel = viewModel,
                 onNuevaSolicitud = {
-                    // id 0 significa "solicitud nueva".
                     navController.navigate("${Rutas.FORMULARIO}/0")
                 },
                 onEditarSolicitud = { id ->
                     navController.navigate("${Rutas.FORMULARIO}/$id")
                 },
-                onVolver = { navController.popBackStack() }
+                onVolver = {
+                    navController.popBackStack()
+                }
             )
         }
 
+        // FORMULARIO DE SOLICITUD
         composable(
             route = "${Rutas.FORMULARIO}/{solicitudId}",
             arguments = listOf(
-                navArgument("solicitudId") { type = NavType.LongType }
+                navArgument("solicitudId") {
+                    type = NavType.LongType
+                }
             )
         ) { backStackEntry ->
 
-            val solicitudId = backStackEntry.arguments?.getLong("solicitudId") ?: 0L
+            val solicitudId =
+                backStackEntry.arguments?.getLong("solicitudId") ?: 0L
 
             val viewModel: SolicitudViewModel =
                 viewModel(factory = SolicitudViewModel.Factory)
@@ -95,8 +161,12 @@ fun AppNavigation() {
             SolicitudFormScreen(
                 viewModel = viewModel,
                 solicitudId = solicitudId,
-                onGuardado = { navController.popBackStack() },
-                onVolver = { navController.popBackStack() }
+                onGuardado = {
+                    navController.popBackStack()
+                },
+                onVolver = {
+                    navController.popBackStack()
+                }
             )
         }
     }
