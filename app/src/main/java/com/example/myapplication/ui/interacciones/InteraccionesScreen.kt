@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.solicitud.BotonesEstado
 import com.example.myapplication.ui.solicitud.SolicitudViewModel
 import com.example.myapplication.ui.theme.BotonTema
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,6 +59,7 @@ fun InteraccionesScreen(
     val historialSoporte by viewModel.historialSoporte.collectAsStateWithLifecycle()
     val tecnicos by viewModel.tecnicos.collectAsStateWithLifecycle()
     val mensaje by viewModel.mensaje.collectAsStateWithLifecycle()
+    val opcionesDeEstado by viewModel.opcionesDeEstado.collectAsStateWithLifecycle()
     var enAsignacion by remember { mutableStateOf<SolicitudEntity?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -125,6 +127,11 @@ fun InteraccionesScreen(
                                     else "Reasignar técnico"
                                 )
                             }
+                            BotonesEstado(
+                                estadoActual = solicitud.estado,
+                                opciones = opcionesDeEstado[solicitud.id].orEmpty(),
+                                onCambiar = { viewModel.cambiarEstado(solicitud, it) }
+                            )
 
                             Text("Historial de movimientos")
 

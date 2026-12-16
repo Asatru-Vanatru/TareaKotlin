@@ -4,10 +4,6 @@ import com.example.myapplication.data.local.Rol
 import com.example.myapplication.data.local.SolicitudEntity
 import com.example.myapplication.data.local.UsuarioEntity
 
-const val ESTADO_RECIBIDA = "Recibida"
-const val ESTADO_ASIGNADA = "Asignada"
-const val ESTADO_RESUELTA = "Resuelta"
-
 /** Asignan tecnicos Soporte y el Administrador. */
 fun puedeAsignar(actor: UsuarioEntity): Boolean =
     actor.rol == Rol.SOPORTE || actor.rol == Rol.ADMIN

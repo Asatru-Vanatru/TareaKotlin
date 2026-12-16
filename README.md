@@ -16,12 +16,12 @@ Proyecto de la asignatura DSY1105 — Desarrollo de Aplicaciones Móviles.
 | Inicio y cierre de sesión | Ingreso con usuario y contraseña validados contra la base local. | Todos |
 | Solicitudes | Listar, crear y editar solicitudes con código único, estado, cliente, técnico y dirección. | Todos (cada rol ve lo suyo, ver más abajo) |
 | Evidencia fotográfica | Adjuntar a una solicitud una foto tomada con la cámara. | Todos |
-| Historial | Registro de cada creación y modificación, con fecha, estado anterior y estado nuevo. | Todos |
+| Historial | Registro de cada creación, modificación, asignación y cambio de estado, con fecha, estado anterior, estado nuevo y quién hizo el cambio de estado. | Todos |
 | Clima y hora | Clima del lugar donde está el usuario, obtenido con la **ubicación del teléfono**. La hora usa la zona horaria de ese lugar. | Todos |
 | Posts (API REST) | Listar, crear, editar y eliminar publicaciones desde una API externa. | Administrador |
 | Temas | Normal, Cerezo y Oscuro. La elección se guarda en el teléfono. | Todos |
-| Supervisar interacciones | Todas las solicitudes con su historial, y **asignación de técnico** con sugerencia por menor carga. | Soporte y Administrador |
-| Panel técnico | Las solicitudes que Soporte o el Administrador le asignaron al usuario. | Técnico y Administrador |
+| Supervisar interacciones | Todas las solicitudes con su historial, **asignación de técnico** con sugerencia por menor carga y **cambio de estado**. | Soporte y Administrador |
+| Panel técnico | Las solicitudes que Soporte o el Administrador le asignaron al usuario, que desde ahí las marca **En proceso** o **Resuelta**. | Técnico y Administrador |
 | Administrar roles | Cambiar usuarios entre Cliente, Técnico y Soporte. | Administrador |
 
 ### Formularios y validaciones
@@ -45,6 +45,17 @@ Soporte y el Administrador asignan (o reasignan) un técnico desde **Supervisar 
 La app sugiere al técnico con menos solicitudes abiertas (con empate, el primero por nombre) y quien asigna confirma o elige otro.
 Al asignar, una solicitud "Recibida" pasa a "Asignada" y el movimiento queda en el historial.
 Solo se puede asignar a usuarios con rol Técnico, y el permiso se comprueba con los datos guardados.
+
+### Estados de una solicitud
+
+**Recibida → Asignada → En proceso → Resuelta.** Desde Asignada se puede pasar directo a Resuelta, y una Resuelta se puede reabrir (vuelve a En proceso).
+
+- **Recibida → Asignada:** al asignar un técnico (Soporte o Administrador).
+- **En proceso y Resuelta:** los marca el técnico a cargo desde su **Panel técnico**, o Soporte y el Administrador desde **Supervisar interacciones**. Una solicitud sin técnico no cambia de estado.
+- **Reabrir:** una solicitud Resuelta puede volver a En proceso.
+- Cada cambio queda en el historial con el nombre de quien lo hizo ("Cambio de estado por Tecnico").
+- Editar una solicitud desde el formulario no cambia su estado.
+- La carga de un técnico (para sugerir a quién asignar) cuenta sus solicitudes que no están Resueltas.
 
 ### Roles y qué solicitudes ve cada uno
 
@@ -167,6 +178,7 @@ Requiere que `JAVA_HOME` apunte a un JDK y que el SDK de Android esté configura
 - Alias de la llave: `tareakotlin`. Las contraseñas están en `keystore.properties`.
 - Huella SHA-256 del certificado: `d8ed847ec22f98edce7f6dc715db39f34e645f72cc652ed3c4dbca2bd208dada`
 - Para volver a generar el APK firmado: `./gradlew assembleRelease`. El resultado queda en `app/build/outputs/apk/release/`.
+- El APK release se compila **sin R8** (sin minificar ni ofuscar), por eso pesa unos 15 MB. Con la optimización parcial de R8 que traía la plantilla, el APK se cerraba al abrir (`IllegalAccessError`).
 - Verificar la firma: `apksigner verify --print-certs apk/TareaKotlin-1.0.apk`.
 
 La llave se incluye en el repositorio por requisito de la entrega y se creó solo para este proyecto.

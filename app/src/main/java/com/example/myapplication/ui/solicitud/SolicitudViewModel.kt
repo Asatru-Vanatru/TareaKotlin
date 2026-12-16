@@ -12,6 +12,7 @@ import com.example.myapplication.data.local.SolicitudEntity
 import com.example.myapplication.data.local.HistorialEntity
 import com.example.myapplication.data.local.UsuarioEntity
 import com.example.myapplication.data.repository.UsuarioRepository
+import com.example.myapplication.data.repository.estadosSiguientes
 import com.example.myapplication.data.repository.puedeVer
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -83,6 +84,28 @@ class SolicitudViewModel(
                 "${solicitud.codigo} asignada a ${tecnico.nombre}"
             } else {
                 "No tienes permiso para asignar esa solicitud"
+            }
+        }
+    }
+
+    /**
+     * Por cada solicitud (clave: id), los estados a los que el usuario que
+     * ingreso la puede pasar. Lista vacia si no puede cambiarla.
+     */
+    val opcionesDeEstado: StateFlow<Map<Long, List<String>>> =
+        combine(repositorio.solicitudes, sesion) { lista, usuario ->
+            if (usuario == null) emptyMap()
+            else lista.associate { it.id to estadosSiguientes(usuario, it) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    fun cambiarEstado(solicitud: SolicitudEntity, estadoNuevo: String) {
+        val actor = sesion.value ?: return
+        viewModelScope.launch {
+            val cambiado = repositorio.cambiarEstado(actor.id, solicitud.id, estadoNuevo)
+            _mensaje.value = if (cambiado) {
+                "${solicitud.codigo} pasó a $estadoNuevo"
+            } else {
+                "No tienes permiso para cambiar ese estado"
             }
         }
     }

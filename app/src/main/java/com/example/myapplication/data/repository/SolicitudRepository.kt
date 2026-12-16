@@ -49,11 +49,13 @@ class SolicitudRepository(
                 )
             } else {
                 val solicitudAnterior = dao.obtenerPorId(solicitud.id)
-                // Editar no cambia quien la pidio ni el tecnico asignado.
+                // Editar no cambia quien la pidio, el tecnico asignado ni el
+                // estado: el estado solo cambia con asignarTecnico y cambiarEstado.
                 dao.actualizar(
                     solicitud.copy(
                         clienteId = solicitudAnterior?.clienteId,
-                        tecnicoId = solicitudAnterior?.tecnicoId
+                        tecnicoId = solicitudAnterior?.tecnicoId,
+                        estado = solicitudAnterior?.estado ?: solicitud.estado
                     )
                 )
                 if (solicitudAnterior != null) {
@@ -61,7 +63,7 @@ class SolicitudRepository(
                         HistorialEntity(
                             solicitudId = solicitud.id,
                             estadoAnterior = solicitudAnterior.estado,
-                            estadoNuevo = solicitud.estado,
+                            estadoNuevo = solicitudAnterior.estado,
                             comentario = "Solicitud modificada"
                         )
                     )
@@ -94,6 +96,33 @@ class SolicitudRepository(
                     estadoNuevo = estadoNuevo,
                     comentario = (if (solicitud.tecnicoId == null) "Asignada" else "Reasignada") +
                         " a ${tecnico.nombre}"
+                )
+            )
+            true
+        }
+
+    /**
+     * Pasa la solicitud a En proceso o Resuelta (o la reabre). Los permisos se
+     * comprueban con los datos guardados: el tecnico a cargo, Soporte o el
+     * Administrador. El historial guarda quien hizo el cambio.
+     * Devuelve false si el cambio no esta permitido.
+     */
+    suspend fun cambiarEstado(actorId: Long, solicitudId: Long, estadoNuevo: String): Boolean =
+        baseDeDatos.withTransaction {
+            val actor = usuarioDao.obtenerPorId(actorId) ?: return@withTransaction false
+            val solicitud = dao.obtenerPorId(solicitudId) ?: return@withTransaction false
+            if (estadoNuevo !in estadosSiguientes(actor, solicitud)) {
+                return@withTransaction false
+            }
+
+            val accion = if (solicitud.estado == ESTADO_RESUELTA) "Reabierta" else "Cambio de estado"
+            dao.actualizar(solicitud.copy(estado = estadoNuevo))
+            historialDao.insertar(
+                HistorialEntity(
+                    solicitudId = solicitud.id,
+                    estadoAnterior = solicitud.estado,
+                    estadoNuevo = estadoNuevo,
+                    comentario = "$accion por ${actor.nombre}"
                 )
             )
             true
