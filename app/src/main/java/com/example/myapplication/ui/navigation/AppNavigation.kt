@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.navigation
 
+import com.example.myapplication.ui.clima.ClimaScreen
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -39,6 +40,7 @@ object Rutas {
     const val LISTA = "lista"
     const val FORMULARIO = "formulario"
     const val POSTS = "posts"
+    const val CLIMA = "clima"
 
     const val HISTORIAL = "historial"
     const val PANEL_TECNICO = "panelTecnico"
@@ -111,6 +113,7 @@ fun AppNavigation() {
                 onIrAAdministrarRoles = { navController.navigate(Rutas.ROLES) },
                 onIrASolicitudes = { navController.navigate(Rutas.LISTA) },
                 onIrAPosts = { navController.navigate(Rutas.POSTS) },
+                onIrAClima = { navController.navigate(Rutas.CLIMA) },
                 onIrAHistorial = { navController.navigate(Rutas.HISTORIAL) },
                 onCerrarSesion = {
                     sesionViewModel.cerrarSesion()
@@ -167,6 +170,10 @@ fun AppNavigation() {
                     navController.popBackStack()
                 }
             }
+        }
+
+        composable(Rutas.CLIMA) {
+            ClimaScreen(onVolver = { navController.popBackStack() })
         }
 
         composable(Rutas.POSTS) {

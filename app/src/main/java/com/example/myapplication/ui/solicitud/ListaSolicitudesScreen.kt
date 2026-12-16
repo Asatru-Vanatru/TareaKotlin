@@ -1,47 +1,39 @@
+
 package com.example.myapplication.ui.solicitud
 
-import com.example.myapplication.ui.theme.BotonTema
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import com.example.myapplication.ui.theme.BotonTema
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.myapplication.data.local.SolicitudEntity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * Pantalla 1: listado de solicitudes guardadas.
- *
- * Es una pantalla "tonta" a proposito: no calcula nada, solo recibe la lista
- * desde el ViewModel y la dibuja. Todo lo que el usuario hace se devuelve
- * hacia arriba mediante las funciones que llegan por parametro.
- */
+private val MoradoOscuro = Color(0xFF211044)
+private val Morado = Color(0xFF7028E8)
+private val Fucsia = Color(0xFFD33CEB)
+private val Lavanda = Color(0xFFF7F3FF)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListaSolicitudesScreen(
@@ -50,27 +42,72 @@ fun ListaSolicitudesScreen(
     onEditarSolicitud: (Long) -> Unit,
     onVolver: () -> Unit
 ) {
-    // collectAsStateWithLifecycle observa el StateFlow solo mientras la
-    // pantalla esta visible, para no gastar recursos en segundo plano.
     val solicitudes by viewModel.solicitudes.collectAsStateWithLifecycle()
-
     val nombres by viewModel.nombres.collectAsStateWithLifecycle()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Solicitudes") },
-                navigationIcon = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(MoradoOscuro, Morado, Fucsia)
+                        )
+                    )
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     IconButton(onClick = onVolver) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = "Volver",
+                            tint = Color.White
+                        )
                     }
-                },
-                actions = { BotonTema() }
-            )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text(
+                        text = "Mis solicitudes",
+                        color = Color.White,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    CompositionLocalProvider(LocalContentColor provides Color.White) {
+                        BotonTema()
+                    }
+                }
+
+                Text(
+                    text = "Administra y revisa tus registros",
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(
+                        start = 56.dp,
+                        bottom = 8.dp
+                    )
+                )
+            }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNuevaSolicitud) {
-                Icon(Icons.Default.Add, contentDescription = "Nueva solicitud")
+            FloatingActionButton(
+                onClick = onNuevaSolicitud,
+                containerColor = Morado,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = "Nueva solicitud"
+                )
             }
         }
     ) { padding ->
@@ -85,13 +122,25 @@ fun ListaSolicitudesScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "No hay solicitudes registradas",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "📋",
+                    fontSize = 55.sp
                 )
-                Spacer(Modifier.height(8.dp))
+
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Text(
-                    text = "Use el boton + para registrar la primera.",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = "No hay solicitudes registradas",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Presiona el botón + para registrar tu primera solicitud.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp
                 )
             }
         } else {
@@ -99,15 +148,23 @@ fun ListaSolicitudesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(
+                    horizontal = 18.dp,
+                    vertical = 18.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                items(solicitudes, key = { it.id }) { solicitud ->
+                items(
+                    solicitudes,
+                    key = { it.id }
+                ) { solicitud ->
                     TarjetaSolicitud(
                         solicitud = solicitud,
                         cliente = nombres[solicitud.clienteId] ?: "Sin registro",
                         tecnico = nombres[solicitud.tecnicoId] ?: "Sin asignar",
-                        onClick = { onEditarSolicitud(solicitud.id) }
+                        onClick = {
+                            onEditarSolicitud(solicitud.id)
+                        }
                     )
                 }
             }
@@ -115,7 +172,6 @@ fun ListaSolicitudesScreen(
     }
 }
 
-/** Tarjeta con los datos que la pauta pide ver: codigo, titulo, categoria y estado. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TarjetaSolicitud(
@@ -124,63 +180,109 @@ private fun TarjetaSolicitud(
     tecnico: String,
     onClick: () -> Unit
 ) {
-    val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+    val formato = SimpleDateFormat(
+        "dd/MM/yyyy HH:mm",
+        Locale.getDefault()
+    )
 
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 4.dp
+        )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(18.dp)
+        ) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = solicitud.codigo,
-                    style = MaterialTheme.typography.labelLarge,
+                    color = Morado,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = solicitud.estado,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+
+                Surface(
+                    color = Morado.copy(alpha = 0.12f),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text(
+                        text = solicitud.estado,
+                        color = Morado,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(
+                            horizontal = 12.dp,
+                            vertical = 6.dp
+                        )
+                    )
+                }
             }
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = solicitud.titulo,
-                style = MaterialTheme.typography.titleMedium
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = solicitud.categoria,
-                style = MaterialTheme.typography.bodyMedium
+                text = "Categoría: ${solicitud.categoria}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 14.sp
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = "Cliente: $cliente · Técnico: $tecnico",
-                style = MaterialTheme.typography.bodySmall
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
             )
 
             if (solicitud.direccion.isNotBlank()) {
                 Text(
-                    text = solicitud.direccion,
-                    style = MaterialTheme.typography.bodySmall
+                    text = "📍 ${solicitud.direccion}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp
                 )
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.surfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = formato.format(Date(solicitud.fechaCreacion)),
-                style = MaterialTheme.typography.bodySmall
+                text = "📅 ${formato.format(Date(solicitud.fechaCreacion))}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp
+            )
+
+            Spacer(modifier = Modifier.height(5.dp))
+
+            Text(
+                text = "Toca para editar ›",
+                color = Morado,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
             )
         }
     }
